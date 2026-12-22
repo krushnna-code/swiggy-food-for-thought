@@ -5,10 +5,12 @@ import Navbar from './components/Navbar.jsx'
 import ActivePoolScreen from './components/ActivePoolScreen.jsx'
 import CutoffPayScreen from './components/CutoffPayScreen.jsx'
 import GateDropScreen from './components/GateDropScreen.jsx'
+import LaunchpadScreen from './components/LaunchpadScreen.jsx'
 import McpLogDrawer from './components/McpLogDrawer.jsx'
 import Footer from './components/Footer.jsx'
 import Toast from './components/Toast.jsx'
 import {
+  LAUNCHPAD_TRIALS,
   POOL_CONFIG,
   TIMELINE_STAGES,
   WHATSAPP_GROUP_NAME,
@@ -87,6 +89,11 @@ export default function App() {
   const [isJoined, setIsJoined] = useState(false)
   const [isPaid, setIsPaid] = useState(false)
   const [stageIndex, setStageIndex] = useState(1) // Batch Cooking active by default
+
+  // Shared Launchpad state synced between Screen 2 (Cutoff & Pay) and Screen 4 (Launchpad)
+  const [selectedTrialIds, setSelectedTrialIds] = useState([])
+  const [feedbackSubmitted, setFeedbackSubmitted] = useState(false)
+  const [repeatSimulated, setRepeatSimulated] = useState(false)
 
   const [countdownSeconds, setCountdownSeconds] = useState(
     POOL_CONFIG.initialCountdownSeconds
@@ -307,19 +314,25 @@ export default function App() {
   }, [joinedCount, pushToast])
 
   const handlePaySuccess = useCallback(
-    (price) => {
+    (grandTotal, mealPrice, trialTotal = 0) => {
+      const total = grandTotal ?? mealPrice ?? 79
       setIsPaid(true)
-      const capCheck = `₹${price} <= ₹${POOL_CONFIG.cartCapLimit.toLocaleString('en-IN')} limit ✓`
+      const capCheck = `₹${total} <= ₹${POOL_CONFIG.cartCapLimit.toLocaleString('en-IN')} limit ✓`
       appendMcpLog(
         'confirm_order',
-        `UPI payment verified for ₹${price} · seat locked in batch`,
+        `UPI payment verified for ₹${total}${
+          trialTotal > 0 ? ` (meal ₹${mealPrice} + trial ₹${trialTotal})` : ''
+        } · seat locked in batch`,
         {
           endpoint: 'POST https://mcp.swiggy.com/food',
           tool: 'confirm_order',
           params: {
             poolId: POOL_CONFIG.id,
             paymentMethod: 'UPI_INTENT',
-            amountInr: price,
+            poolMealInr: mealPrice ?? total,
+            launchpadTrialInr: trialTotal,
+            brandFundedTrial: trialTotal > 0,
+            amountInr: total,
             cartCapCheck: capCheck,
           },
           response: {
@@ -339,7 +352,10 @@ export default function App() {
             orderId: POOL_CONFIG.orderId,
             kitchen: POOL_CONFIG.kitchenName,
             batchCount: joinedCount,
-            unitPriceInr: price,
+            poolMealInr: mealPrice ?? total,
+            launchpadTrialIds: selectedTrialIds,
+            brandFundedTrial: trialTotal > 0,
+            totalInr: total,
             pickupGate: POOL_CONFIG.pickupPost,
             cartCapCheck: capCheck,
           },
@@ -350,10 +366,99 @@ export default function App() {
         },
         { meta: `cartCapCheck: "${capCheck}"` }
       )
-      pushToast(`Paid ₹${price} via UPI! Seat locked in batch.`)
+      pushToast(`Paid ₹${total} via UPI! Seat locked in batch.`)
+    },
+    [appendMcpLog, joinedCount, pushToast, selectedTrialIds]
+  )
+
+  const handleToggleTrial = useCallback(
+    (trialId, sourceLabel = 'Launchpad') => {
+      const trial = LAUNCHPAD_TRIALS.find((t) => t.id === trialId)
+      if (!trial) return
+
+      setSelectedTrialIds((prev) => {
+        const exists = prev.includes(trialId)
+        const updated = exists
+          ? prev.filter((id) => id !== trialId)
+          : [...prev, trialId]
+
+        const tier = getTierState(joinedCount)
+        const mealPrice = tier.price ?? 99
+        const trialTotal = LAUNCHPAD_TRIALS.filter((t) =>
+          updated.includes(t.id)
+        ).reduce((sum, t) => sum + t.trialPrice, 0)
+        const combinedTotal = mealPrice + trialTotal
+        const capCheck = `₹${combinedTotal} <= ₹${POOL_CONFIG.cartCapLimit.toLocaleString('en-IN')} limit ✓`
+
+        appendMcpLog(
+          'update_food_cart',
+          `${exists ? 'Removed' : 'Added'} Launchpad trial "${trial.shortName}" (₹${trial.trialPrice}) from ${sourceLabel}`,
+          {
+            endpoint: 'POST https://mcp.swiggy.com/food',
+            tool: 'update_food_cart',
+            params: {
+              poolId: POOL_CONFIG.id,
+              trialId: trial.id,
+              trialName: trial.name,
+              brandFundedTrial: true,
+              swiggySubsidyInr: 0,
+              action: exists ? 'REMOVE_ADDON' : 'ADD_ADDON',
+              poolMealInr: mealPrice,
+              launchpadTrialTotalInr: trialTotal,
+              combinedTotalInr: combinedTotal,
+              cartCapCheck: capCheck,
+            },
+            response: {
+              selectedTrialsCount: updated.length,
+              fundingSource: 'PARTNER_BRAND',
+            },
+          },
+          { meta: `brandFundedTrial: true · cartCapCheck: "${capCheck}"` }
+        )
+
+        pushToast(
+          exists
+            ? `Removed ${trial.shortName} from order`
+            : `Added ${trial.shortName} (₹${trial.trialPrice}) to pool order!`
+        )
+        return updated
+      })
     },
     [appendMcpLog, joinedCount, pushToast]
   )
+
+  const handleSubmitFeedback = useCallback(
+    (payload) => {
+      setFeedbackSubmitted(true)
+      appendMcpLog(
+        'update_food_cart',
+        `Logged Launchpad feedback (${payload.taste} · worth full price: ${payload.worth} · repeat: ${payload.repeat})`,
+        {
+          endpoint: 'POST https://mcp.swiggy.com/food',
+          tool: 'update_food_cart',
+          action: 'RECORD_LAUNCHPAD_FEEDBACK',
+          brandFundedTrial: true,
+          feedback: payload,
+          brandReportDelta: { feedbackCount: '+1' },
+        },
+        { meta: 'Brand Report funnel incremented live' }
+      )
+      pushToast('Feedback logged · Feeds Brand Report live')
+    },
+    [appendMcpLog, pushToast]
+  )
+
+  const handleToggleRepeat = useCallback(() => {
+    setRepeatSimulated((prev) => {
+      const next = !prev
+      pushToast(
+        next
+          ? '14-day full-price repeat simulated · Brand Report updated!'
+          : '14-day repeat simulation reset'
+      )
+      return next
+    })
+  }, [pushToast])
 
   const handlePayFail = useCallback(
     (price) => {
@@ -453,6 +558,7 @@ export default function App() {
                   onResetCount={handleResetCount}
                   onShare={handleShare}
                   onGoToCheckout={() => handleSelectTab('cutoff')}
+                  onOpenLaunchpad={() => handleSelectTab('launchpad')}
                 />
               </motion.div>
             )}
@@ -469,11 +575,14 @@ export default function App() {
                   joinedCount={joinedCount}
                   isPaid={isPaid}
                   payTimerSeconds={payTimerSeconds}
+                  selectedTrialIds={selectedTrialIds}
+                  onToggleTrial={handleToggleTrial}
                   onSimulate82={handleSimulate82}
                   onPaySuccess={handlePaySuccess}
                   onPayFail={handlePayFail}
                   onGoToTracker={() => handleSelectTab('track')}
                   onBackToLive={() => handleSelectTab('live')}
+                  onOpenLaunchpad={() => handleSelectTab('launchpad')}
                 />
               </motion.div>
             )}
@@ -492,6 +601,26 @@ export default function App() {
                   onAdvanceStage={handleAdvanceStage}
                   onResetStage={handleResetStage}
                   onViewPools={() => handleSelectTab('live')}
+                />
+              </motion.div>
+            )}
+
+            {activeTab === 'launchpad' && (
+              <motion.div
+                key="screen-launchpad"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <LaunchpadScreen
+                  selectedTrialIds={selectedTrialIds}
+                  onToggleTrial={handleToggleTrial}
+                  feedbackSubmitted={feedbackSubmitted}
+                  onSubmitFeedback={handleSubmitFeedback}
+                  repeatSimulated={repeatSimulated}
+                  onToggleRepeat={handleToggleRepeat}
+                  onGoToCheckout={() => handleSelectTab('cutoff')}
                 />
               </motion.div>
             )}

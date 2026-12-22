@@ -66,6 +66,7 @@ export default function ActivePoolScreen({
   onResetCount,
   onShare,
   onGoToCheckout,
+  onOpenLaunchpad,
 }) {
   const [openRuleId, setOpenRuleId] = useState('below-20')
   const [heroFailed, setHeroFailed] = useState(false)
@@ -705,9 +706,13 @@ export default function ActivePoolScreen({
             ))}
           </div>
 
-          {/* Phase 2: Swiggy Launchpad Preview Card */}
-          <div className="rounded-2xl bg-navy text-white p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[var(--shadow-card)] relative overflow-hidden">
-            <div className="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-brand-orange/20 blur-2xl pointer-events-none" />
+          {/* Swiggy Launchpad — Interactive Second Revenue Line Card */}
+          <button
+            type="button"
+            onClick={onOpenLaunchpad}
+            className="w-full text-left group rounded-2xl bg-navy text-white p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-action)] border border-transparent hover:border-brand-orange/60 transition-all cursor-pointer relative overflow-hidden"
+          >
+            <div className="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-brand-orange/20 blur-2xl pointer-events-none group-hover:bg-brand-orange/30 transition-colors" />
             <div className="relative z-10 flex items-start gap-3.5 max-w-2xl">
               <div className="w-10 h-10 rounded-xl bg-brand-orange text-navy flex items-center justify-center shrink-0">
                 <Sparkles className="w-5 h-5" />
@@ -715,28 +720,32 @@ export default function ActivePoolScreen({
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-label font-bold text-[11px] uppercase tracking-wider text-peach-strong">
-                    Phase 2 · Swiggy Launchpad
+                    Second Revenue Line · Brand-Funded Trials
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-white/10 text-white/90 text-[11px] font-semibold">
                     Zero Swiggy subsidy
                   </span>
                 </div>
                 <h3 className="font-headline font-bold text-[17px] text-white">
-                  Brand-funded ₹19–₹49 student trial add-on
+                  Swiggy Launchpad — ₹19–₹49 student trial add-ons
                 </h3>
                 <p className="text-[13px] text-white/75 leading-relaxed">
-                  FMCG &amp; D2C brands sponsor intro trials attached to campus
-                  pools, collect 3-tap student feedback, and measure 14-day
-                  full-price repeat rates.
+                  Add brand-funded intro trials to your pool order, share 3-tap
+                  feedback, and inspect the live Brand Report funnel (14-day
+                  full-price repeat tracking).
                 </p>
+                <span className="text-[11px] text-white/45 pt-0.5">
+                  Brand pilots: Phase 3, Aug–Dec 2027 · Illustrative campaign data
+                </span>
               </div>
             </div>
             <div className="relative z-10 flex items-center gap-2 shrink-0">
-              <span className="px-3.5 py-2 rounded-full bg-navy-soft border border-white/15 font-label font-semibold text-[12px] text-peach-tint tabular-nums">
-                Est. ₹6 Cr/yr at scale
+              <span className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-brand-orange group-hover:bg-peach-strong text-navy font-headline font-bold text-[13px] transition-colors">
+                <span>Explore Launchpad</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </span>
             </div>
-          </div>
+          </button>
         </section>
       </div>
 

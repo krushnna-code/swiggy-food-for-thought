@@ -218,3 +218,133 @@ export const RATING_TAGS = [
 ]
 
 export const WHATSAPP_GROUP_NAME = 'H4 Foodies'
+
+/* -------------------------------------------------------------------------- */
+/*  Swiggy Launchpad — Second Revenue Line · Brand-Funded Trials (*Illustrative) */
+/* -------------------------------------------------------------------------- */
+
+export const LAUNCHPAD_META = {
+  eyebrow: 'Second Revenue Line · Brand-Funded Trials',
+  pilotNote: 'Brand pilots: Phase 3, Aug–Dec 2027 · Illustrative*',
+  headline: 'Swiggy Launchpad · Brand-Funded Trials',
+  subtitle:
+    'Try new snacks and drinks for ₹19–₹49 alongside your Hostel 4 gate drop — brands fund the intro price.',
+  subsidyBadge: '₹0 Swiggy subsidy',
+  subsidyFullBadge: '₹0 Swiggy subsidy · Funded by partner brand',
+  footnote:
+    'Swiggy never subsidises the trial — revenue comes from campaign fee + brand-funded intro price. Figures marked * are illustrative.',
+}
+
+export const LAUNCHPAD_TRIALS = [
+  {
+    id: 'trial-cold-brew',
+    name: 'Artisanal Cold Brew Can (250ml)',
+    shortName: 'Artisanal Cold Brew Can',
+    brand: 'Roastery Labs',
+    badge: 'Brand-Funded · -69%',
+    badgeTone: 'orange',
+    category: 'Beverage',
+    trialPrice: 29,
+    retailPrice: 95,
+    tagline:
+      'Zero-sugar single-estate cold brew. Packed chilled inside your Hostel 4 batch crate.',
+    image: '/assets/launchpad-cold-brew.jpg',
+    showInCheckout: true,
+    accentFrom: '#3B2314',
+    accentTo: '#C26A2E',
+  },
+  {
+    id: 'trial-protein-bar',
+    name: 'Choco Almond Protein Bar (50g)',
+    shortName: 'Choco Almond Protein Bar',
+    brand: 'WholeCraft Nutrition',
+    badge: '62% student repeat',
+    badgeTone: 'navy',
+    category: 'Protein Snack',
+    trialPrice: 19,
+    retailPrice: 70,
+    tagline:
+      '18g clean whey protein with roasted almonds. No artificial sweeteners.',
+    image: '/assets/launchpad-protein-bar.jpg',
+    showInCheckout: true,
+    accentFrom: '#23192D',
+    accentTo: '#7C4D3B',
+  },
+  {
+    id: 'trial-makhana',
+    name: 'Peri-Peri Roasted Makhana (40g)',
+    shortName: 'Peri-Peri Roasted Makhana',
+    brand: 'PopSeed Snacks',
+    badge: 'Late-Night Favorite',
+    badgeTone: 'orange',
+    category: 'Snack',
+    trialPrice: 25,
+    retailPrice: 65,
+    tagline:
+      'Slow-roasted foxnuts tossed in peri-peri spice. Built for 1 am hostel study sessions.',
+    image: '/assets/launchpad-makhana.jpg',
+    showInCheckout: false,
+    accentFrom: '#92400E',
+    accentTo: '#FC8019',
+  },
+]
+
+export const LAUNCHPAD_STEPS = [
+  { step: 1, label: 'Add ₹19–₹49 trial', detail: 'Brand-funded add-on' },
+  { step: 2, label: 'Rides with gate drop', detail: 'Same insulated crate' },
+  { step: 3, label: '3-tap feedback', detail: 'Feeds Brand Report' },
+  { step: 4, label: '14-day repeat perk', detail: 'Full-price check' },
+]
+
+export const LAUNCHPAD_FEEDBACK_QUESTIONS = [
+  {
+    id: 'taste',
+    prompt: '1. How did it taste?',
+    options: ['Loved it', 'Good', 'Okay'],
+    defaultOption: 'Loved it',
+  },
+  {
+    id: 'worth',
+    prompt: '2. Worth full price (₹95)?',
+    options: ['Yes, worth it', 'Only on deal', 'No'],
+    defaultOption: 'Only on deal',
+  },
+  {
+    id: 'repeat',
+    prompt: '3. Would you buy again in 14 days?',
+    options: ['Yes, definitely', 'Maybe'],
+    defaultOption: 'Yes, definitely',
+  },
+]
+
+export const LAUNCHPAD_FUNNEL_BASE = {
+  trials: 20000,
+  feedbackBase: 6000, // ~30%
+  repeatMinBase: 600, // 3%
+  repeatMaxBase: 1000, // 5%
+  repeatMidBase: 800, // 4% (for live conversion display)
+}
+
+export const LAUNCHPAD_BENCHMARKS = [
+  {
+    id: 'agency',
+    value: '₹10–30 / contact',
+    label: 'Typical Indian sampling agency benchmark*',
+    detail: 'No proof of whether the student ever buys at full price.',
+    tone: 'neutral',
+  },
+  {
+    id: 'fee',
+    value: '₹20 fee / trial',
+    label: 'Illustrative Launchpad campaign fee*',
+    detail: 'Plus brand-funded intro price — ₹0 Swiggy subsidy.',
+    tone: 'orange',
+  },
+  {
+    id: 'revenue',
+    value: '~₹6 Cr / yr',
+    label: 'Year 3 revenue (150 × 20,000 × ₹20)*',
+    detail: 'vs. ₹11,927 Cr FY26 platform services revenue (reference).',
+    tone: 'navy',
+  },
+]

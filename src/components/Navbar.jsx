@@ -12,6 +12,7 @@ const DEMO_TABS = [
   { id: 'live', label: '1. Live Pool', shortLabel: '1. Live' },
   { id: 'cutoff', label: '2. Cutoff & Pay', shortLabel: '2. Pay' },
   { id: 'track', label: '3. Gate Drop', shortLabel: '3. Track' },
+  { id: 'launchpad', label: '4. Launchpad', shortLabel: '4. Launch' },
 ]
 
 export default function Navbar({
@@ -45,7 +46,7 @@ export default function Navbar({
           </button>
 
           {/* Center: Location & Slot Pill */}
-          <div className="hidden xl:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-light-outline-variant shadow-xs max-w-[300px] shrink-0">
+          <div className="hidden 2xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-light-outline-variant shadow-xs max-w-[285px] shrink-0">
             <MapPin className="w-3.5 h-3.5 text-light-primary shrink-0 fill-light-primary/15" />
             <span className="font-headline font-semibold text-[12px] text-navy truncate">
               {POOL_CONFIG.campusLocation} · {POOL_CONFIG.slotLabel}
@@ -53,18 +54,18 @@ export default function Navbar({
             <ChevronDown className="w-3.5 h-3.5 text-light-on-surface-variant shrink-0" />
           </div>
 
-          {/* Right: Verified pill + 3-state Demo Switcher (desktop) + MCP Log */}
+          {/* Right: Verified pill + 4-state Demo Switcher (desktop) + MCP Log */}
           <div className="flex items-center gap-2 shrink-0">
             {/* Student Rewards Verified badge */}
             <span
               role="status"
-              className="hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-success text-white font-label font-semibold text-[11px] leading-4 shadow-xs whitespace-nowrap"
+              className="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-success text-white font-label font-semibold text-[11px] leading-4 shadow-xs whitespace-nowrap"
             >
               <BadgeCheck className="w-3.5 h-3.5 shrink-0" />
               <span>Student Rewards Verified</span>
             </span>
 
-            {/* 3-State Demo Switcher (md+) */}
+            {/* 4-State Demo Switcher (md+) */}
             <div
               role="tablist"
               aria-label="Campus Pool demo stages"
@@ -79,7 +80,7 @@ export default function Navbar({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => onSelectTab(tab.id)}
-                    className={`relative px-3 py-1.5 rounded-full font-label font-semibold text-[12px] leading-4 transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                    className={`relative px-2.5 lg:px-3 py-1.5 rounded-full font-label font-semibold text-[12px] leading-4 transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'text-white'
                         : 'text-light-on-surface-variant hover:text-navy'
@@ -121,29 +122,31 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* Compact location sub-bar on mobile / tablet (<xl) */}
-        <div className="xl:hidden bg-white/95 border-t border-light-outline-variant/80 px-4 py-1.5 flex items-center justify-between gap-2 text-[12px]">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <MapPin className="w-3.5 h-3.5 text-light-primary shrink-0" />
-            <span className="font-headline font-semibold text-navy truncate">
-              {POOL_CONFIG.campusLocation} · {POOL_CONFIG.slotLabel}
+        {/* Compact location sub-bar on mobile / laptop (<2xl) */}
+        <div className="2xl:hidden bg-white/95 border-t border-light-outline-variant/80 px-4 py-1.5 flex items-center justify-between gap-2 text-[12px]">
+          <div className="max-w-[1200px] mx-auto w-full flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <MapPin className="w-3.5 h-3.5 text-light-primary shrink-0" />
+              <span className="font-headline font-semibold text-navy truncate">
+                {POOL_CONFIG.campusLocation} · {POOL_CONFIG.slotLabel}
+              </span>
+            </div>
+            <span className="xl:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label font-semibold text-[11px] shrink-0">
+              <BadgeCheck className="w-3 h-3" />
+              Verified
             </span>
           </div>
-          <span className="lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label font-semibold text-[11px] shrink-0">
-            <BadgeCheck className="w-3 h-3" />
-            Verified
-          </span>
         </div>
       </header>
 
       {/* Mobile (<768px) compact floating bottom pill switcher */}
       <nav
         aria-label="Mobile demo stage switcher"
-        className="md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-24px)] max-w-[340px]"
+        className="md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-20px)] max-w-[368px]"
       >
         <div
           role="tablist"
-          className="flex items-center justify-between bg-navy/95 backdrop-blur-md p-1 rounded-full shadow-[var(--shadow-float)] border border-white/10"
+          className="flex items-center justify-between bg-navy/95 backdrop-blur-md p-1 rounded-full shadow-[var(--shadow-float)] border border-white/10 gap-0.5"
         >
           {DEMO_TABS.map((tab) => {
             const isActive = activeTab === tab.id
@@ -154,7 +157,7 @@ export default function Navbar({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative flex-1 py-2 px-2 rounded-full font-label font-semibold text-[12px] leading-4 text-center transition-colors cursor-pointer whitespace-nowrap ${
+                className={`relative flex-1 py-2 px-1.5 rounded-full font-label font-semibold text-[11px] leading-4 text-center transition-colors cursor-pointer whitespace-nowrap ${
                   isActive ? 'text-navy' : 'text-white/75'
                 }`}
               >

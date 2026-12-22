@@ -12,22 +12,37 @@ import {
   Soup,
   UtensilsCrossed,
   RefreshCcw,
+  Sparkles,
+  Plus,
+  Check,
+  Coffee,
+  Cookie,
 } from 'lucide-react'
 import {
+  LAUNCHPAD_META,
+  LAUNCHPAD_TRIALS,
   POOL_CONFIG,
   formatShortTimer,
   getTierState,
 } from '../data/poolData.js'
 
+const CHECKOUT_TRIAL_ICONS = {
+  'trial-cold-brew': Coffee,
+  'trial-protein-bar': Cookie,
+}
+
 export default function CutoffPayScreen({
   joinedCount,
   isPaid,
   payTimerSeconds,
+  selectedTrialIds = [],
+  onToggleTrial,
   onSimulate82,
   onPaySuccess,
   onPayFail,
   onGoToTracker,
   onBackToLive,
+  onOpenLaunchpad,
 }) {
   const [paying, setPaying] = useState(false)
   const [upiFailed, setUpiFailed] = useState(false)
@@ -37,10 +52,21 @@ export default function CutoffPayScreen({
   const effectivePrice = tier.price ?? 99
   const effectiveSavings = POOL_CONFIG.normalAllInPrice - effectivePrice
 
+  const selectedTrials = LAUNCHPAD_TRIALS.filter((t) =>
+    selectedTrialIds.includes(t.id)
+  )
+  const trialTotal = selectedTrials.reduce((sum, t) => sum + t.trialPrice, 0)
+  const trialRetailSavings = selectedTrials.reduce(
+    (sum, t) => sum + (t.retailPrice - t.trialPrice),
+    0
+  )
+  const grandTotal = effectivePrice + trialTotal
+  const checkoutTrials = LAUNCHPAD_TRIALS.filter((t) => t.showInCheckout)
+
   useEffect(() => {
     setUpiFailed(false)
     setPaying(false)
-  }, [joinedCount])
+  }, [joinedCount, selectedTrialIds.length])
 
   const handlePayClick = () => {
     if (paying || isPaid || tier.isCancelled) return
@@ -48,7 +74,7 @@ export default function CutoffPayScreen({
     setPaying(true)
     window.setTimeout(() => {
       setPaying(false)
-      onPaySuccess(effectivePrice)
+      onPaySuccess(grandTotal, effectivePrice, trialTotal)
     }, 1200)
   }
 
@@ -58,7 +84,7 @@ export default function CutoffPayScreen({
     window.setTimeout(() => {
       setPaying(false)
       setUpiFailed(true)
-      onPayFail(effectivePrice)
+      onPayFail(grandTotal)
     }, 700)
   }
 
@@ -228,6 +254,119 @@ export default function CutoffPayScreen({
               </div>
             </article>
 
+            {/* Add a Brand-Funded Trial (Launchpad) Card */}
+            {!tier.isCancelled && (
+              <article className="bg-white border border-light-outline-variant rounded-2xl p-5 md:p-6 shadow-[var(--shadow-card)] flex flex-col gap-4">
+                <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-light-outline-variant pb-3.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-peach-tint text-light-primary flex items-center justify-center shrink-0">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <h2 className="font-headline font-bold text-[16px] text-navy leading-snug">
+                        Add a Brand-Funded Trial (Launchpad)
+                      </h2>
+                      <p className="text-[12px] text-light-on-surface-variant">
+                        Illustrative brand campaigns · Add-on to your pool order
+                      </p>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label font-semibold text-[11px] shrink-0">
+                    {LAUNCHPAD_META.subsidyFullBadge}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {checkoutTrials.map((trial) => {
+                    const isSelected = selectedTrialIds.includes(trial.id)
+                    const TrialIcon = CHECKOUT_TRIAL_ICONS[trial.id] || Sparkles
+                    return (
+                      <div
+                        key={trial.id}
+                        className={`rounded-xl p-3.5 border transition-all flex flex-col justify-between gap-3 ${
+                          isSelected
+                            ? 'bg-peach-tint/55 border-brand-orange shadow-xs'
+                            : 'bg-light-surface-container-low border-light-outline-variant hover:border-brand-orange/60'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          {trial.image ? (
+                            <img
+                              src={trial.image}
+                              alt={trial.name}
+                              className="w-12 h-12 rounded-xl object-cover border border-light-outline-variant shrink-0 shadow-xs"
+                            />
+                          ) : (
+                            <div
+                              className="w-12 h-12 rounded-xl flex items-center justify-center text-white shrink-0 shadow-xs"
+                              style={{
+                                background: `linear-gradient(135deg, ${trial.accentFrom}, ${trial.accentTo})`,
+                              }}
+                            >
+                              <TrialIcon className="w-4 h-4" />
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <span className="text-[10px] font-label font-bold uppercase tracking-wider text-light-primary block truncate">
+                              {trial.brand}
+                            </span>
+                            <h3 className="font-headline font-bold text-[14px] text-navy leading-snug">
+                              {trial.name}
+                            </h3>
+                            <div className="mt-1 flex flex-wrap items-baseline gap-1.5 tabular-nums">
+                              <span className="font-headline font-extrabold text-[15px] text-navy">
+                                ₹{trial.trialPrice}
+                              </span>
+                              <span className="text-[11px] text-light-on-surface-variant line-through">
+                                ₹{trial.retailPrice} MRP
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={isPaid}
+                          onClick={() => onToggleTrial?.(trial.id, 'Screen 2 Cutoff & Pay')}
+                          className={`w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg font-headline font-semibold text-[12px] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                            isSelected
+                              ? 'bg-success text-white hover:bg-on-success-container'
+                              : 'bg-white border border-light-outline text-navy hover:border-brand-orange hover:bg-peach-tint/60'
+                          }`}
+                        >
+                          {isSelected ? (
+                            <>
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Added · Tap to remove</span>
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="w-3.5 h-3.5 text-light-primary" />
+                              <span>+ Add to pool order</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px] text-light-on-surface-variant">
+                  <span>
+                    Optional · Brand-funded intro price (doesn’t affect pool tier)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onOpenLaunchpad}
+                    className="inline-flex items-center gap-1 font-label font-semibold text-light-primary hover:text-on-peach cursor-pointer"
+                  >
+                    <span>See all trials &amp; Brand Report</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </article>
+            )}
+
             {tier.isCancelled && (
               <div className="flex flex-wrap items-center gap-3">
                 <button
@@ -289,6 +428,35 @@ export default function CutoffPayScreen({
                         ₹{effectivePrice}
                       </span>
                     </div>
+
+                    {selectedTrials.length > 0 && (
+                      <div className="rounded-xl bg-peach-tint/55 border border-brand-orange/25 px-3 py-2.5 flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between gap-2 text-[12px]">
+                          <span className="font-headline font-semibold text-navy inline-flex items-center gap-1">
+                            <Sparkles className="w-3 h-3 text-light-primary" />
+                            Launchpad trial{selectedTrials.length > 1 ? 's' : ''}
+                          </span>
+                          <span className="font-headline font-bold text-navy tabular-nums">
+                            +₹{trialTotal}
+                          </span>
+                        </div>
+                        {selectedTrials.map((trial) => (
+                          <div
+                            key={trial.id}
+                            className="flex items-center justify-between gap-2 text-[12px] text-on-peach/80"
+                          >
+                            <span className="truncate">{trial.shortName}</span>
+                            <span className="tabular-nums shrink-0">
+                              ₹{trial.trialPrice}{' '}
+                              <span className="line-through opacity-60">
+                                ₹{trial.retailPrice}
+                              </span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-light-on-surface-variant">
                         Swiggy-funded coupon
@@ -317,16 +485,24 @@ export default function CutoffPayScreen({
 
                   {/* Total */}
                   <div className="border-t border-light-outline-variant pt-4 flex items-center justify-between gap-2">
-                    <div className="flex flex-col">
+                    <div className="flex flex-col min-w-0">
                       <span className="font-headline font-bold text-[16px] text-navy">
                         To Pay
                       </span>
                       <span className="font-label font-semibold text-[12px] text-success tabular-nums">
-                        You save ₹{effectiveSavings} on this order
+                        {selectedTrials.length > 0
+                          ? `Pool meal ₹${effectivePrice} + Launchpad trial ₹${trialTotal}`
+                          : `You save ₹${effectiveSavings} on this order`}
                       </span>
+                      {selectedTrials.length > 0 && (
+                        <span className="text-[11px] text-light-on-surface-variant tabular-nums">
+                          Total saved: ₹{effectiveSavings + trialRetailSavings} vs
+                          all-in &amp; retail
+                        </span>
+                      )}
                     </div>
-                    <span className="font-headline font-extrabold text-[30px] text-navy leading-none tabular-nums">
-                      ₹{effectivePrice}
+                    <span className="font-headline font-extrabold text-[30px] text-navy leading-none tabular-nums shrink-0">
+                      ₹{grandTotal}
                     </span>
                   </div>
 
@@ -361,7 +537,7 @@ export default function CutoffPayScreen({
                         <div className="text-[13px] font-semibold">
                           Paid! Seat locked in batch
                           <span className="block text-[11px] font-medium opacity-85 tabular-nums">
-                            Order #{POOL_CONFIG.orderId} · ₹{effectivePrice} via UPI
+                            Order #{POOL_CONFIG.orderId} · ₹{grandTotal} via UPI
                           </span>
                         </div>
                       </div>
@@ -392,8 +568,8 @@ export default function CutoffPayScreen({
                             <QrCode className="w-4 h-4" />
                             <span>
                               {upiFailed
-                                ? `Retry ₹${effectivePrice} via UPI`
-                                : `Pay ₹${effectivePrice} via UPI`}
+                                ? `Retry ₹${grandTotal} via UPI`
+                                : `Pay ₹${grandTotal} via UPI`}
                             </span>
                           </>
                         )}

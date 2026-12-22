@@ -61,13 +61,13 @@ export default function SplashLoader({ onZoomStart, onComplete }) {
     >
       {/* Subtle ambient glow layer for depth without clutter */}
       <motion.div
-        className="absolute w-[340px] h-[340px] rounded-full bg-white/15 blur-3xl pointer-events-none"
+        className="absolute w-[420px] h-[420px] sm:w-[480px] sm:h-[480px] rounded-full bg-white/18 blur-3xl pointer-events-none"
         style={{ willChange: 'transform, opacity' }}
         initial={{ scale: 0.85, opacity: 0.55 }}
         animate={
           isZooming
             ? { scale: 2.2, opacity: 0 }
-            : { scale: [0.88, 1.08, 0.88], opacity: [0.45, 0.72, 0.45] }
+            : { scale: [0.88, 1.1, 0.88], opacity: [0.45, 0.78, 0.45] }
         }
         transition={
           isZooming
@@ -80,13 +80,13 @@ export default function SplashLoader({ onZoomStart, onComplete }) {
       <div className="relative flex flex-col items-center justify-center">
         {/* Soft concentric pulse ring during loading */}
         <motion.div
-          className="absolute w-[92px] h-[92px] rounded-[24px] border border-white/35 pointer-events-none"
+          className="absolute w-[132px] h-[132px] sm:w-[152px] sm:h-[152px] rounded-[36px] border border-white/35 pointer-events-none"
           style={{ willChange: 'transform, opacity' }}
           initial={{ scale: 1, opacity: 0.5 }}
           animate={
             isZooming
               ? { scale: 1.8, opacity: 0 }
-              : { scale: [1, 1.55], opacity: [0.45, 0] }
+              : { scale: [1, 1.5], opacity: [0.45, 0] }
           }
           transition={
             isZooming
@@ -95,23 +95,21 @@ export default function SplashLoader({ onZoomStart, onComplete }) {
           }
         />
 
-        {/* Swiggy icon: subtle breathing pulse → fluid scale(35) zoom into app */}
+        {/* Swiggy icon: bold presence, subtle breathing pulse → fluid zoom into app */}
         <motion.div
-          className="relative flex items-center justify-center rounded-[22px]"
+          className="relative flex items-center justify-center rounded-[32px] sm:rounded-[36px] w-[128px] h-[128px] sm:w-[148px] sm:h-[148px]"
           style={{
-            width: 88,
-            height: 88,
             transformOrigin: 'center center',
             willChange: 'transform, opacity',
             filter: isZooming
               ? 'none'
-              : 'drop-shadow(0 18px 34px rgba(130, 26, 0, 0.28))',
+              : 'drop-shadow(0 22px 42px rgba(130, 26, 0, 0.32))',
           }}
-          initial={{ scale: 0.92, opacity: 0 }}
+          initial={{ scale: 0.9, opacity: 0 }}
           animate={
             isZooming
-              ? { scale: 35, opacity: [1, 1, 0] }
-              : { scale: [0.92, 1.0, 1.05, 1.0], opacity: 1 }
+              ? { scale: 28, opacity: [1, 1, 0] }
+              : { scale: [0.9, 1.0, 1.06, 1.0], opacity: 1 }
           }
           transition={
             isZooming
@@ -129,12 +127,12 @@ export default function SplashLoader({ onZoomStart, onComplete }) {
                 }
           }
         >
-          <SwiggyMark className="w-[88px] h-[88px]" />
+          <SwiggyMark className="w-[128px] h-[128px] sm:w-[148px] sm:h-[148px]" />
         </motion.div>
 
-        {/* Minimal rounded loading bar (w-48 h-1.5) */}
+        {/* Minimal rounded loading bar */}
         <motion.div
-          className="mt-7 w-48 h-1.5 rounded-full bg-white/25 overflow-hidden relative shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]"
+          className="mt-9 w-52 sm:w-56 h-1.5 rounded-full bg-white/25 overflow-hidden relative shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]"
           style={{ willChange: 'opacity, transform' }}
           initial={{ opacity: 0, y: 6 }}
           animate={{
